@@ -1,159 +1,150 @@
-# Turborepo starter
+# Product & Order Platform
 
-This Turborepo starter is maintained by the Turborepo core team.
+Two NestJS services (products and orders) that talk over REST, and a small Next.js admin UI to try them. Each service has its own SQLite database.
 
-## Using this example
+> There is no authentication or authorization. It's an assignment, so every endpoint is open and nothing belongs to a user. A real app would need auth, permissions, and order ownership.
 
-Run the following command:
+## Stack
 
-```sh
-npx create-turbo@latest
-```
+- Turborepo, pnpm 11, Node 24
+- Services: NestJS 12, Drizzle ORM with libSQL (SQLite), zod, Swagger
+- Web: Next.js 16, React 19, TanStack Query, Tailwind CSS 4, shadcn/ui, react-hook-form
+- Tests: Vitest and Supertest. Lint: oxlint (services), ESLint (web)
 
-## What's inside?
+## Apps
 
-This Turborepo includes the following packages/apps:
+| App | Port | Description |
+| --- | --- | --- |
+| `apps/products` | 3001 | Product CRUD. Docs at `/docs` |
+| `apps/orders` | 3002 | Order CRUD. Calls products to check, price, and describe items. Docs at `/docs` |
+| `apps/web` | 3000 | Admin UI to add and view products and orders |
 
-### Apps and Packages
+Shared packages:
 
-- `docs`: a [Next.js](https://nextjs.org/) app
-- `web`: another [Next.js](https://nextjs.org/) app
-- `@repo/ui`: a stub React component library shared by both `web` and `docs` applications
-- `@repo/eslint-config`: `eslint` configurations (includes `@next/eslint-plugin-next` and `eslint-config-prettier`)
-- `@repo/typescript-config`: `tsconfig.json`s used throughout the monorepo
+- `packages/eslint-config`, `packages/typescript-config`: shared lint and TypeScript presets.
 
-Each package/app is 100% [TypeScript](https://www.typescriptlang.org/).
+## Run
 
-### Utilities
-
-This Turborepo has some additional tools already setup for you:
-
-- [TypeScript](https://www.typescriptlang.org/) for static type checking
-- [ESLint](https://eslint.org/) for code linting
-- [Prettier](https://prettier.io) for code formatting
-
-### Build
-
-To build all apps and packages, run the following command:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
+With Docker:
 
 ```sh
-cd my-turborepo
-turbo build
+docker compose up --build
 ```
 
-Without global `turbo`, use your package manager:
+- UI: <http://localhost:3000>
+- Products docs: <http://localhost:3001/docs>
+- Orders docs: <http://localhost:3002/docs>
+
+Locally:
 
 ```sh
-cd my-turborepo
-npx turbo build
-pnpm exec turbo build
-pnpm exec turbo build
+corepack enable
+pnpm install
+pnpm dev
 ```
 
-You can build a specific package by using a [filter](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters):
+No `.env` is needed. The defaults are in each app's `.env.example`.
 
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
+| App | Variable | Default |
+| --- | --- | --- |
+| products, orders | `CORS_ORIGIN` | `http://localhost:3000` |
+| products | `PORT`, `DATABASE_FILE` | `3001`, `data/products.db` |
+| orders | `PORT`, `DATABASE_FILE` | `3002`, `data/orders.db` |
+| orders | `PRODUCTS_SERVICE_URL` | `http://localhost:3001` |
+| web | `NEXT_PUBLIC_PRODUCTS_API_URL`, `NEXT_PUBLIC_ORDERS_API_URL` | `http://localhost:3001`, `http://localhost:3002` |
+
+The web app talks to the services only through the public `NEXT_PUBLIC_` URLs, from both its server and the browser. They are set at build time. Docker Compose sets them to `host.docker.internal`, so they work from the browser and from inside the web container.
+
+Other scripts:
 
 ```sh
-turbo build --filter=docs
+pnpm check-types
+pnpm lint
+pnpm test
+pnpm --filter @app/orders db:generate   # after changing a schema
 ```
 
-Without global `turbo`:
+## How it works
 
-```sh
-npx turbo build --filter=docs
-pnpm exec turbo build --filter=docs
-pnpm exec turbo build --filter=docs
+```mermaid
+flowchart LR
+  Browser --> Web[web :3000]
+  Web -- browser --> Products[products :3001]
+  Web -- browser --> Orders[orders :3002]
+  Orders -- "GET /products?ids=..." --> Products
+  Products --- PDB[(products.db)]
+  Orders --- ODB[(orders.db)]
 ```
 
-### Develop
+- Orders never reads the products database. It asks the products API.
+- The web app renders lists on the server, streamed in with `Suspense`. Creates run in the browser with TanStack Query's `useMutation`, then `router.refresh()` re-renders the lists. Both services allow the web origin through CORS.
+- Each route keeps its own components and form schema in a `_components/` folder beside its `page.tsx`. API calls live in `src/services`.
+- Orders fetches all the products it needs in one call (`?ids=`, up to 100 per request), with a 3 second timeout. If products is down, orders answers `503`.
+- In production, orders would reach products over an internal address (Kubernetes service DNS or a private zone) for low latency and no public traffic. Compose does the same with `http://products:3001`.
 
-To develop all apps and packages, run the following command:
+## API
 
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
+Products:
 
-```sh
-cd my-turborepo
-turbo dev
+| Method | Path | |
+| --- | --- | --- |
+| `POST` | `/products` | Create |
+| `GET` | `/products` | List. `?ids=a,b` returns only those |
+| `GET` | `/products/:id` | Get one |
+| `PATCH` | `/products/:id` | Update |
+| `DELETE` | `/products/:id` | Delete |
+
+Orders:
+
+| Method | Path | |
+| --- | --- | --- |
+| `POST` | `/orders` | Create from `{ items: [{ productId, quantity }] }` |
+| `GET` | `/orders` | List, with product details |
+| `GET` | `/orders/:id` | Get one, with product details |
+| `PATCH` | `/orders/:id` | Set status to `completed` or `cancelled` (pending orders only) |
+| `DELETE` | `/orders/:id` | Delete |
+
+Every error looks like this:
+
+```json
+{ "statusCode": 409, "code": "ORDER_NOT_PENDING", "message": "Order is already completed; only pending orders can change status" }
 ```
 
-Without global `turbo`, use your package manager:
+The codes are `VALIDATION_FAILED`, `PRODUCT_NOT_FOUND`, `ORDER_NOT_FOUND`, `ORDER_PRODUCTS_NOT_FOUND`, `ORDER_NOT_PENDING`, `PRODUCTS_SERVICE_UNAVAILABLE`, and `INTERNAL_ERROR`.
 
-```sh
-cd my-turborepo
-npx turbo dev
-pnpm exec turbo dev
-pnpm exec turbo dev
-```
+## Data model
 
-You can develop a specific package by using a [filter](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters):
+- `products`: id, name, description, price_cents, quantity, timestamps
+- `orders`: id, status, total_cents, timestamps
+- `order_items`: id, order_id (deleted with its order), product_id, quantity, unit_price_cents
 
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
+Some choices worth knowing:
 
-```sh
-turbo dev --filter=web
-```
+- `product_id` isn't a foreign key, because products live in another database. Orders checks the IDs when an order is created.
+- The unit price is copied onto the order, so later price changes don't affect past orders.
+- Product details are fetched live when an order is read. A product deleted since shows as `null`.
+- Money is stored in cents.
+- Stock (`quantity`) is informational. Orders don't reduce it, because doing that safely across two databases needs a saga.
+- Order items can't be edited. Only the status changes, once.
 
-Without global `turbo`:
+## Decisions
 
-```sh
-npx turbo dev --filter=web
-pnpm exec turbo dev --filter=web
-pnpm exec turbo dev --filter=web
-```
+- I followed the NestJS docs and [nestjs/agent-skills](https://github.com/nestjs/agent-skills), using the first-party config, Drizzle, and Swagger packages.
+- One zod schema per request does the validation, the types, and the Swagger docs.
+- Migrations run on startup. That's fine with one instance per database.
+- Services query Drizzle directly. A repository layer would only forward calls.
+- The services share no code. Each one defines its own copy of the small error response schema, so they deploy independently.
 
-### Remote Caching
+## Not included
 
-> [!TIP]
-> Vercel Remote Cache is free for all plans. Get started today at [vercel.com](https://vercel.com/signup?utm_source=remote-cache-sdk&utm_campaign=free_remote_cache).
+- Auth and users
+- Stock reservation
+- Pagination
+- Editing order items, and status or delete buttons in the UI (use Swagger)
+- Rate limiting, health checks, metrics
 
-Turborepo can use a technique known as [Remote Caching](https://turborepo.dev/docs/core-concepts/remote-caching) to share cache artifacts across machines, enabling you to share build caches with your team and CI/CD pipelines.
+## Tests
 
-By default, Turborepo will cache locally. To enable Remote Caching you will need an account with Vercel. If you don't have an account you can [create one](https://vercel.com/signup?utm_source=turborepo-examples), then enter the following commands:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
-
-```sh
-cd my-turborepo
-turbo login
-```
-
-Without global `turbo`, use your package manager:
-
-```sh
-cd my-turborepo
-npx turbo login
-pnpm exec turbo login
-pnpm exec turbo login
-```
-
-This will authenticate the Turborepo CLI with your [Vercel account](https://vercel.com/docs/concepts/personal-accounts/overview).
-
-Next, you can link your Turborepo to your Remote Cache by running the following command from the root of your Turborepo:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
-
-```sh
-turbo link
-```
-
-Without global `turbo`:
-
-```sh
-npx turbo link
-pnpm exec turbo link
-pnpm exec turbo link
-```
-
-## Useful Links
-
-Learn more about the power of Turborepo:
-
-- [Tasks](https://turborepo.dev/docs/crafting-your-repository/running-tasks)
-- [Caching](https://turborepo.dev/docs/crafting-your-repository/caching)
-- [Remote Caching](https://turborepo.dev/docs/core-concepts/remote-caching)
-- [Filtering](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters)
-- [Configuration Options](https://turborepo.dev/docs/reference/configuration)
-- [CLI Usage](https://turborepo.dev/docs/reference/command-line-reference)
+- Products e2e: CRUD, `?ids=` lookup, validation
+- Orders e2e, with the products client stubbed: totals, price snapshot, deleted and unknown products, status changes, delete, and the 503 case
+- Products client unit tests: chunking, deduplication, and failures turning into 503

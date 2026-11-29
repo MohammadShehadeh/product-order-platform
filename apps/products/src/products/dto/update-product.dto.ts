@@ -1,4 +1,11 @@
-import { PartialType } from '@nestjs/mapped-types';
-import { CreateProductDto } from './create-product.dto.js';
+import { z } from 'zod';
+import { createProductSchema } from './create-product.dto.js';
 
-export class UpdateProductDto extends PartialType(CreateProductDto) {}
+export const updateProductSchema = createProductSchema
+  .partial()
+  .refine((dto) => Object.keys(dto).length > 0, {
+    message: 'Provide at least one field to update',
+  })
+  .meta({ id: 'UpdateProduct' });
+
+export type UpdateProductDto = z.infer<typeof updateProductSchema>;

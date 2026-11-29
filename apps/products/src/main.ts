@@ -1,19 +1,29 @@
+import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
-import { AppModule } from './app.module.js';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import { configureApp } from './configure-app.js';
+import { AppModule } from './app.module.js';
+import type { Env } from './env.js';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
+  configureApp(app);
 
-  const config = new DocumentBuilder()
+  const config = app.get<ConfigService<Env, true>>(ConfigService);
+  app.enableCors({ origin: config.get('CORS_ORIGIN', { infer: true }) });
+
+  const swaggerConfig = new DocumentBuilder()
     .setTitle('Products API')
-    .setDescription('The Products API description')
+    .setDescription(
+      'CRUD for the product catalog. Unauthenticated by design: this is an assignment, see the README.',
+    )
     .setVersion('1.0.0')
     .build();
+  SwaggerModule.setup('docs', app, () =>
+    SwaggerModule.createDocument(app, swaggerConfig),
+  );
 
-  const documentFactory = () => SwaggerModule.createDocument(app, config);
-  SwaggerModule.setup('docs', app, documentFactory);
-
-  await app.listen(process.env.PORT ?? 3001);
+  await app.listen(config.get('PORT', { infer: true }));
 }
+
 await bootstrap();

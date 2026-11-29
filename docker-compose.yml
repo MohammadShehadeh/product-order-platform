@@ -1,0 +1,47 @@
+services:
+  products:
+    build:
+      context: .
+      dockerfile: apps/products/Dockerfile
+    environment:
+      PORT: 3001
+      DATABASE_FILE: /data/products.db
+    ports:
+      - '3001:3001'
+    volumes:
+      - products-data:/data
+
+  orders:
+    build:
+      context: .
+      dockerfile: apps/orders/Dockerfile
+    environment:
+      PORT: 3002
+      DATABASE_FILE: /data/orders.db
+      PRODUCTS_SERVICE_URL: http://products:3001
+    ports:
+      - '3002:3002'
+    volumes:
+      - orders-data:/data
+    depends_on:
+      - products
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      args:
+        # Reachable from both the browser and the web container's server.
+        NEXT_PUBLIC_PRODUCTS_API_URL: http://host.docker.internal:3001
+        NEXT_PUBLIC_ORDERS_API_URL: http://host.docker.internal:3002
+    extra_hosts:
+      - 'host.docker.internal:host-gateway'
+    ports:
+      - '3000:3000'
+    depends_on:
+      - products
+      - orders
+
+volumes:
+  products-data:
+  orders-data:
