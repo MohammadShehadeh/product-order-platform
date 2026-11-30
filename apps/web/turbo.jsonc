@@ -1,0 +1,12 @@
+{
+  "$schema": "https://turborepo.dev/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "build": {
+      // A cached .next traces files under node_modules from the install it was
+      // built with; replayed on Vercel against another install, the deploy
+      // fails on missing paths. Always build against the current install.
+      "cache": false
+    }
+  }
+}
