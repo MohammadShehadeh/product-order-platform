@@ -5,7 +5,7 @@ import {
 import {
   ErrorResponseFilter,
   validationException,
-} from './error-response.filter';
+} from './error-response.filter.js';
 
 export function configureApp(app: INestApplication): void {
   app.setGlobalPrefix('api');

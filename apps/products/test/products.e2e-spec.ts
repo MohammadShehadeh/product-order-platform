@@ -2,8 +2,8 @@ import { Test } from '@nestjs/testing';
 import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
-import { configureApp } from '../src/configure-app';
-import { AppModule } from '../src/app.module';
+import { configureApp } from '../src/configure-app.js';
+import { AppModule } from '../src/app.module.js';
 
 const MUG = { name: 'Mug', priceCents: 1299, quantity: 10 };
 const MISSING_ID = '00000000-0000-4000-8000-000000000000';

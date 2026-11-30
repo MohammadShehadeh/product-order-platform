@@ -1,6 +1,6 @@
 import { z } from 'zod';
-import { orderStatuses } from '../../database/schema';
-import { productSummarySchema } from '../products.client';
+import { orderStatuses } from '../../database/schema.js';
+import { productSummarySchema } from '../products.client.js';
 
 const orderItemResponseSchema = z
   .object({

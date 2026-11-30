@@ -6,18 +6,18 @@ import {
 } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
 import { and, desc, eq } from 'drizzle-orm';
-import type { Database } from '../database/database.module';
+import type { Database } from '../database/database.module.js';
 import {
   orderItems,
   orders,
   type OrderItemRow,
   type OrderRow,
-} from '../database/schema';
-import type { CreateOrderDto } from './dto/create-order.dto';
-import type { ListOrdersQuery } from './dto/list-orders-query.dto';
-import type { OrderPage, OrderResponse } from './dto/order-response.dto';
-import type { UpdateOrderDto } from './dto/update-order.dto';
-import { ProductsClient, type ProductSummary } from './products.client';
+} from '../database/schema.js';
+import type { CreateOrderDto } from './dto/create-order.dto.js';
+import type { ListOrdersQuery } from './dto/list-orders-query.dto.js';
+import type { OrderPage, OrderResponse } from './dto/order-response.dto.js';
+import type { UpdateOrderDto } from './dto/update-order.dto.js';
+import { ProductsClient, type ProductSummary } from './products.client.js';
 
 interface OrderWithItems extends OrderRow {
   items: OrderItemRow[];

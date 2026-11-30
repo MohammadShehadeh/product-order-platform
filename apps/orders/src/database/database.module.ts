@@ -7,8 +7,8 @@ import { createClient } from '@libsql/client/web';
 import { drizzle } from 'drizzle-orm/libsql/web';
 import type { LibSQLDatabase } from 'drizzle-orm/libsql';
 import { migrate } from 'drizzle-orm/libsql/migrator';
-import type { Env } from '../env';
-import * as schema from './schema';
+import type { Env } from '../env.js';
+import * as schema from './schema.js';
 
 export type Database = LibSQLDatabase<typeof schema>;
 
@@ -36,7 +36,7 @@ export type Database = LibSQLDatabase<typeof schema>;
         });
 
         await migrate(db, {
-          migrationsFolder: join(__dirname, '../drizzle'),
+          migrationsFolder: join(import.meta.dirname, '../drizzle'),
         });
 
         return { db };

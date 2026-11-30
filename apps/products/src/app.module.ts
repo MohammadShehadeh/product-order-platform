@@ -1,9 +1,9 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
-import { DatabaseModule } from './database/database.module';
-import { envSchema } from './env';
-import { HealthModule } from './health/health.module';
-import { ProductsModule } from './products/products.module';
+import { DatabaseModule } from './database/database.module.js';
+import { envSchema } from './env.js';
+import { HealthModule } from './health/health.module.js';
+import { ProductsModule } from './products/products.module.js';
 
 @Module({
   imports: [

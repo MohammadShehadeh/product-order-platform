@@ -7,7 +7,7 @@ import {
   HealthIndicatorService,
 } from '@nestjs/terminus';
 import { sql } from 'drizzle-orm';
-import type { Database } from '../database/database.module';
+import type { Database } from '../database/database.module.js';
 
 @ApiTags('health')
 @Controller('health')

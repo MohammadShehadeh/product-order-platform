@@ -22,20 +22,26 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import { z } from 'zod';
-import { errorResponseSchema } from '../error-response.filter';
-import { createOrderSchema, type CreateOrderDto } from './dto/create-order.dto';
+import { errorResponseSchema } from '../error-response.filter.js';
+import {
+  createOrderSchema,
+  type CreateOrderDto,
+} from './dto/create-order.dto.js';
 import {
   listOrdersQuerySchema,
   type ListOrdersQuery,
-} from './dto/list-orders-query.dto';
+} from './dto/list-orders-query.dto.js';
 import {
   orderPageSchema,
   orderResponseSchema,
   type OrderPage,
   type OrderResponse,
-} from './dto/order-response.dto';
-import { updateOrderSchema, type UpdateOrderDto } from './dto/update-order.dto';
-import { OrdersService } from './orders.service';
+} from './dto/order-response.dto.js';
+import {
+  updateOrderSchema,
+  type UpdateOrderDto,
+} from './dto/update-order.dto.js';
+import { OrdersService } from './orders.service.js';
 
 const orderIdSchema = z.uuid();
 

@@ -1,9 +1,9 @@
 import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
-import { configureApp } from './configure-app';
-import { AppModule } from './app.module';
-import type { Env } from './env';
+import { configureApp } from './configure-app.js';
+import { AppModule } from './app.module.js';
+import type { Env } from './env.js';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
@@ -24,4 +24,4 @@ async function bootstrap() {
   await app.listen(config.get('PORT', { infer: true }));
 }
 
-void bootstrap();
+await bootstrap();

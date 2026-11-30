@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { createProductSchema } from './create-product.dto';
+import { createProductSchema } from './create-product.dto.js';
 
 export const updateProductSchema = createProductSchema
   .partial()

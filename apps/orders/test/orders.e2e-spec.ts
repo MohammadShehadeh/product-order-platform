@@ -5,12 +5,12 @@ import {
 } from '@nestjs/common';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
-import { configureApp } from '../src/configure-app';
-import { AppModule } from '../src/app.module';
+import { configureApp } from '../src/configure-app.js';
+import { AppModule } from '../src/app.module.js';
 import {
   ProductsClient,
   type ProductSummary,
-} from '../src/orders/products.client';
+} from '../src/orders/products.client.js';
 
 const MUG: ProductSummary = {
   id: '11111111-1111-4111-8111-111111111111',

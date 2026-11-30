@@ -5,7 +5,7 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { z } from 'zod';
-import type { Env } from '../env';
+import type { Env } from '../env.js';
 
 // The products API's cap on `ids` and page size per request.
 const MAX_IDS_PER_REQUEST = 100;
