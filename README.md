@@ -35,15 +35,16 @@ pnpm dev
 
 Then open <http://localhost:3000>. No `.env` is needed; every variable has a default:
 
-| App              | Variable                                     | Default                                          |
-| ---------------- | -------------------------------------------- | ------------------------------------------------ |
-| products, orders | `CORS_ORIGIN`                                | `http://localhost:3000`                          |
-| products         | `PORT`, `DATABASE_FILE`                      | `3001`, `data/products.db`                       |
-| orders           | `PORT`, `DATABASE_FILE`                      | `3002`, `data/orders.db`                         |
-| orders           | `PRODUCTS_SERVICE_URL`                       | `http://localhost:3001`                          |
-| web              | `PRODUCTS_SERVICE_URL`, `ORDERS_SERVICE_URL` | `http://localhost:3001`, `http://localhost:3002` |
+| App      | Variable                                     | Default                                          |
+| -------- | -------------------------------------------- | ------------------------------------------------ |
+| products | `PORT`, `DATABASE_FILE`                      | `3001`, `data/products.db`                       |
+| orders   | `PORT`, `DATABASE_FILE`                      | `3002`, `data/orders.db`                         |
+| orders   | `PRODUCTS_SERVICE_URL`                       | `http://localhost:3001`                          |
+| web      | `PRODUCTS_SERVICE_URL`, `ORDERS_SERVICE_URL` | `http://localhost:3001`, `http://localhost:3002` |
 
 The browser only talks to the web app: it sends creates to `/api/products` and `/api/orders`, which `next.config.ts` proxies to the services. The web server reads lists straight from the `*_SERVICE_URL`s. Compose sets them to `http://products:3001` and `http://orders:3002`.
+
+The services don't enable CORS. The browser never calls them from another origin: everything goes through the web app's `/api` paths, so every request is same-origin. A browser app on another domain would need CORS added back, with `app.enableCors({ origin })` in `main.ts`.
 
 ```sh
 pnpm check-types

@@ -9,9 +9,6 @@ async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   configureApp(app);
 
-  const config = app.get<ConfigService<Env, true>>(ConfigService);
-  app.enableCors({ origin: config.get('CORS_ORIGIN', { infer: true }) });
-
   const swaggerConfig = new DocumentBuilder()
     .setTitle('Orders API')
     .setDescription(
@@ -23,6 +20,7 @@ async function bootstrap() {
     SwaggerModule.createDocument(app, swaggerConfig),
   );
 
+  const config = app.get<ConfigService<Env, true>>(ConfigService);
   await app.listen(config.get('PORT', { infer: true }));
 }
 
