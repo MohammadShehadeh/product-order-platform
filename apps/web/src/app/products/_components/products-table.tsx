@@ -65,9 +65,9 @@ export const ProductsTable = async () => {
 					<TableRow key={product.id}>
 						<TableCell className='max-w-80 whitespace-normal'>
 							<p className='font-medium'>{product.name}</p>
-							{product.description ? (
+							{product.description && (
 								<p className='text-muted-foreground'>{product.description}</p>
-							) : null}
+							)}
 						</TableCell>
 						<TableCell className={NUMERIC_CELL}>
 							{formatCents(product.priceCents)}

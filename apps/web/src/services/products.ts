@@ -27,7 +27,9 @@ export const fetchProducts = async (): Promise<Result<Product[]>> => {
 	const response = await fetch(`${env.NEXT_PUBLIC_PRODUCTS_API_URL}/products`, {
 		cache: 'no-store',
 	});
+
 	const body: unknown = await response.json();
+
 	if (!response.ok) return { error: errorResponseSchema.parse(body) };
 
 	return { data: productListSchema.parse(body) };
@@ -41,6 +43,7 @@ export const createProduct = async (
 		headers: { 'Content-Type': 'application/json' },
 		body: JSON.stringify(product),
 	});
+
 	if (!response.ok) {
 		return { error: errorResponseSchema.parse(await response.json()) };
 	}

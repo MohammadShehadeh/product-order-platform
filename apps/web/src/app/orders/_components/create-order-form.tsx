@@ -35,11 +35,11 @@ export const CreateOrderForm = ({ products }: CreateOrderFormProps) => {
 		mode: 'onTouched',
 		resolver: zodResolver(orderFormSchema),
 	});
-	const { errors } = form.formState;
 	const router = useRouter();
 	const mutation = useMutation({
 		mutationFn: async (item: OrderFormValues) => {
 			const result = await createOrder([item]);
+
 			if (result.error) throw new QueryError(result.error.code);
 		},
 		onSuccess: () => {
@@ -48,6 +48,8 @@ export const CreateOrderForm = ({ products }: CreateOrderFormProps) => {
 		},
 		onError: (error) => toast.error(errorMessage(errorCodeOf(error))),
 	});
+
+	const { errors } = form.formState;
 
 	return (
 		<form

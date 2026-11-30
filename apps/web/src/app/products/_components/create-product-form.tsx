@@ -29,7 +29,6 @@ export const CreateProductForm = () => {
 		mode: 'onTouched',
 		resolver: zodResolver(productFormSchema),
 	});
-	const { errors } = form.formState;
 	const router = useRouter();
 	const mutation = useMutation({
 		mutationFn: async ({
@@ -42,6 +41,7 @@ export const CreateProductForm = () => {
 				description: description || undefined,
 				priceCents: Math.round(price * 100),
 			});
+
 			if (result.error) throw new QueryError(result.error.code);
 		},
 		onSuccess: () => {
@@ -50,6 +50,8 @@ export const CreateProductForm = () => {
 		},
 		onError: (error) => toast.error(errorMessage(errorCodeOf(error))),
 	});
+
+	const { errors } = form.formState;
 
 	return (
 		<form
