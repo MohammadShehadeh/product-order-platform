@@ -4,6 +4,14 @@ Two NestJS services (products and orders) that talk over REST, each with its own
 
 > There is no authentication. It's an assignment, so every endpoint is open and nothing belongs to a user. A real app would need auth, permissions, and order ownership.
 
+## Live demo
+
+Deployed on Vercel (see [Deploy to Vercel](#deploy-to-vercel)):
+
+- Admin UI: [products](https://product-order-platform.mohammadshehadeh.com/products) and [orders](https://product-order-platform.mohammadshehadeh.com/orders)
+- Products API docs: <https://product-order-platform.mohammadshehadeh.com/api/products/docs>
+- Orders API docs: <https://product-order-platform.mohammadshehadeh.com/api/orders/docs>
+
 ## Stack
 
 - Turborepo, pnpm 11, Node 24
@@ -73,7 +81,7 @@ flowchart LR
 
 ## Deploy to Vercel
 
-`vercel.json` deploys the three apps as one project with [Vercel Services](https://vercel.com/docs/services) (Beta):
+`vercel.json` deploys the three apps as one project with [Vercel Services](https://vercel.com/docs/services) (Beta), live at the [demo URLs](#live-demo):
 
 - `/api/products/*` goes to products and `/api/orders/*` to orders, Swagger included. Everything else goes to web. `/api/health` stays internal.
 - Orders reaches products, and web reaches both, through service bindings that inject `PRODUCTS_SERVICE_URL` and `ORDERS_SERVICE_URL`. Those calls stay internal.

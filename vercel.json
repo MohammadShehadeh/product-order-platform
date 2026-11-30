@@ -3,7 +3,12 @@
   "services": {
     "products": {
       "root": "apps/products",
-      "framework": "nestjs"
+      "framework": "nestjs",
+      "functions": {
+        "src/main.ts": {
+          "includeFiles": "node_modules/swagger-ui-dist/**"
+        }
+      }
     },
     "orders": {
       "root": "apps/orders",
@@ -15,7 +20,12 @@
           "format": "url",
           "env": "PRODUCTS_SERVICE_URL"
         }
-      ]
+      ],
+      "functions": {
+        "src/main.ts": {
+          "includeFiles": "node_modules/swagger-ui-dist/**"
+        }
+      }
     },
     "web": {
       "root": "apps/web",
@@ -39,9 +49,21 @@
   "rewrites": [
     {
       "source": "/api/products/:path*",
-      "destination": { "service": "products" }
+      "destination": {
+        "service": "products"
+      }
     },
-    { "source": "/api/orders/:path*", "destination": { "service": "orders" } },
-    { "source": "/(.*)", "destination": { "service": "web" } }
+    {
+      "source": "/api/orders/:path*",
+      "destination": {
+        "service": "orders"
+      }
+    },
+    {
+      "source": "/(.*)",
+      "destination": {
+        "service": "web"
+      }
+    }
   ]
 }
