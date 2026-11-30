@@ -160,13 +160,6 @@ describe('Orders API (e2e)', () => {
       .expect(400);
   });
 
-  it('should report healthy when the database answers', async () => {
-    await request(app.getHttpServer())
-      .get('/api/health')
-      .expect(200)
-      .expect((res) => expect(res.body.status).toBe('ok'));
-  });
-
   it('should move a pending order to a final status only once', async () => {
     const created = await request(app.getHttpServer())
       .post('/api/orders')

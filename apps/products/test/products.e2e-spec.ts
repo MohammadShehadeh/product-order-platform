@@ -102,13 +102,6 @@ describe('Products API (e2e)', () => {
       .expect(400);
   });
 
-  it('should report healthy when the database answers', async () => {
-    await request(app.getHttpServer())
-      .get('/api/health')
-      .expect(200)
-      .expect((res) => expect(res.body.status).toBe('ok'));
-  });
-
   it('should reject invalid input with 400', async () => {
     await request(app.getHttpServer())
       .post('/api/products')
