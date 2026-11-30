@@ -13,9 +13,11 @@ import type { Env } from '../env';
       inject: [ConfigService],
       useFactory: async (config: ConfigService<Env, true>) => {
         const file = config.get('DATABASE_FILE', { infer: true });
+
         mkdirSync(dirname(file), { recursive: true });
 
         const db = drizzle({ connection: { url: `file:${file}` } });
+
         await migrate(db, {
           migrationsFolder: join(__dirname, '../../drizzle'),
         });

@@ -14,8 +14,10 @@ import { CreateOrderForm } from './create-order-form';
 import { errorMessage } from '@/lib/error-copy';
 import { fetchProducts } from '@/services/products';
 
+const PICKER_LIMIT = 100;
+
 export const CreateOrderSection = async () => {
-	const result = await fetchProducts();
+	const result = await fetchProducts({ limit: PICKER_LIMIT, offset: 0 });
 
 	if (result.error) {
 		return (
@@ -27,7 +29,7 @@ export const CreateOrderSection = async () => {
 		);
 	}
 
-	if (result.data.length === 0) {
+	if (result.data.items.length === 0) {
 		return (
 			<Empty>
 				<EmptyHeader>
@@ -48,5 +50,5 @@ export const CreateOrderSection = async () => {
 		);
 	}
 
-	return <CreateOrderForm products={result.data} />;
+	return <CreateOrderForm products={result.data.items} />;
 };

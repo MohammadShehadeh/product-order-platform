@@ -30,5 +30,13 @@ export const orderResponseSchema = z
   })
   .meta({ id: 'Order' });
 
+export const orderPageSchema = z
+  .object({
+    items: z.array(orderResponseSchema),
+    total: z.int().describe('All orders, across all pages.'),
+  })
+  .meta({ id: 'OrderPage' });
+
 export type OrderResponse = z.infer<typeof orderResponseSchema>;
+export type OrderPage = z.infer<typeof orderPageSchema>;
 export type OrderItemResponse = z.infer<typeof orderItemResponseSchema>;

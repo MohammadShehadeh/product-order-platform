@@ -23,9 +23,12 @@ function stubFetch(respond: () => Response | Error) {
   const fetchMock = vi.fn(async (_url: URL) => {
     const response = respond();
     if (response instanceof Error) throw response;
+
     return response;
   });
+
   vi.stubGlobal('fetch', fetchMock);
+
   return fetchMock;
 }
 
@@ -35,12 +38,15 @@ describe('ProductsClient', () => {
   });
 
   it('should fetch each product once and key them by ID', async () => {
-    const fetchMock = stubFetch(() => Response.json([MUG]));
+    const fetchMock = stubFetch(() =>
+      Response.json({ items: [MUG], total: 1 }),
+    );
 
     const products = await createClient().findByIds([MUG.id, MUG.id]);
 
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(fetchMock.mock.calls[0]?.[0].searchParams.get('ids')).toBe(MUG.id);
+    expect(fetchMock.mock.calls[0]?.[0].searchParams.get('limit')).toBe('1');
     expect(products.get(MUG.id)).toEqual({
       id: MUG.id,
       name: 'Mug',
@@ -49,7 +55,7 @@ describe('ProductsClient', () => {
   });
 
   it('should not call the products service when there are no IDs', async () => {
-    const fetchMock = stubFetch(() => Response.json([]));
+    const fetchMock = stubFetch(() => Response.json({ items: [], total: 0 }));
 
     const products = await createClient().findByIds([]);
 
@@ -58,7 +64,7 @@ describe('ProductsClient', () => {
   });
 
   it('should split large lookups into requests of at most 100 IDs', async () => {
-    const fetchMock = stubFetch(() => Response.json([]));
+    const fetchMock = stubFetch(() => Response.json({ items: [], total: 0 }));
     const ids = Array.from({ length: 150 }, () => crypto.randomUUID());
 
     await createClient().findByIds(ids);
@@ -69,7 +75,10 @@ describe('ProductsClient', () => {
   it.each([
     ['the request fails', () => new TypeError('fetch failed')],
     ['the service errors', () => new Response(null, { status: 500 })],
-    ['the body is malformed', () => Response.json([{ id: 'nope' }])],
+    [
+      'the body is malformed',
+      () => Response.json({ items: [{ id: 'nope' }], total: 1 }),
+    ],
   ])('should throw 503 when %s', async (_case, respond) => {
     stubFetch(respond);
 

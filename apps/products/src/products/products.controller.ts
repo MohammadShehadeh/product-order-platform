@@ -30,7 +30,9 @@ import {
   type ListProductsQuery,
 } from './dto/list-products-query.dto';
 import {
+  productPageSchema,
   productResponseSchema,
+  type ProductPage,
   type ProductResponse,
 } from './dto/product-response.dto';
 import {
@@ -60,11 +62,11 @@ export class ProductsController {
   }
 
   @Get()
-  @ApiOperation({ summary: 'List products, newest first' })
-  @ApiOkResponse({ standardSchema: z.array(productResponseSchema) })
+  @ApiOperation({ summary: 'List a page of products, newest first' })
+  @ApiOkResponse({ standardSchema: productPageSchema })
   findAll(
     @Query({ schema: listProductsQuerySchema }) query: ListProductsQuery,
-  ): Promise<ProductResponse[]> {
+  ): Promise<ProductPage> {
     return this.productsService.findAll(query);
   }
 

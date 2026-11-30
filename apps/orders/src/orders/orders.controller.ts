@@ -8,6 +8,7 @@ import {
   Param,
   Patch,
   Post,
+  Query,
 } from '@nestjs/common';
 import {
   ApiBadRequestResponse,
@@ -22,18 +23,18 @@ import {
 } from '@nestjs/swagger';
 import { z } from 'zod';
 import { errorResponseSchema } from '../error-response.filter';
+import { createOrderSchema, type CreateOrderDto } from './dto/create-order.dto';
 import {
-  createOrderSchema,
-  type CreateOrderDto,
-} from './dto/create-order.dto';
+  listOrdersQuerySchema,
+  type ListOrdersQuery,
+} from './dto/list-orders-query.dto';
 import {
+  orderPageSchema,
   orderResponseSchema,
+  type OrderPage,
   type OrderResponse,
 } from './dto/order-response.dto';
-import {
-  updateOrderSchema,
-  type UpdateOrderDto,
-} from './dto/update-order.dto';
+import { updateOrderSchema, type UpdateOrderDto } from './dto/update-order.dto';
 import { OrdersService } from './orders.service';
 
 const orderIdSchema = z.uuid();
@@ -71,10 +72,14 @@ export class OrdersController {
   }
 
   @Get()
-  @ApiOperation({ summary: 'List orders with product details, newest first' })
-  @ApiOkResponse({ standardSchema: z.array(orderResponseSchema) })
-  findAll(): Promise<OrderResponse[]> {
-    return this.ordersService.findAll();
+  @ApiOperation({
+    summary: 'List a page of orders with product details, newest first',
+  })
+  @ApiOkResponse({ standardSchema: orderPageSchema })
+  findAll(
+    @Query({ schema: listOrdersQuerySchema }) query: ListOrdersQuery,
+  ): Promise<OrderPage> {
+    return this.ordersService.findAll(query);
   }
 
   @Get(':id')

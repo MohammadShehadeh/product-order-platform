@@ -60,17 +60,20 @@ export class ErrorResponseFilter implements ExceptionFilter {
         'Unhandled error',
         exception instanceof Error ? exception.stack : String(exception),
       );
+
       const body: ErrorResponse = {
         statusCode: HttpStatus.INTERNAL_SERVER_ERROR,
         code: 'INTERNAL_ERROR',
         message: 'Internal server error',
       };
+
       response.status(body.statusCode).json(body);
       return;
     }
 
     const statusCode = exception.getStatus();
     const thrown = thrownErrorSchema.safeParse(exception.getResponse());
+
     // Framework errors (unknown route, malformed JSON) carry no code; the status
     // name stands in.
     const body: ErrorResponse = thrown.success

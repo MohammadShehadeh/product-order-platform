@@ -29,6 +29,7 @@ export const CreateProductForm = () => {
 		mode: 'onTouched',
 		resolver: zodResolver(productFormSchema),
 	});
+
 	const router = useRouter();
 	const mutation = useMutation({
 		mutationFn: async ({

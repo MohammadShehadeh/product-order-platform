@@ -7,7 +7,7 @@ import { ConfigService } from '@nestjs/config';
 import { z } from 'zod';
 import type { Env } from '../env';
 
-// The products API caps `ids` per request; larger lookups are split.
+// The products API's cap on `ids` and page size per request.
 const MAX_IDS_PER_REQUEST = 100;
 const REQUEST_TIMEOUT_MS = 3000;
 
@@ -21,7 +21,7 @@ export const productSummarySchema = z
 
 export type ProductSummary = z.infer<typeof productSummarySchema>;
 
-const productListSchema = z.array(productSummarySchema);
+const productPageSchema = z.object({ items: z.array(productSummarySchema) });
 
 @Injectable()
 export class ProductsClient {
@@ -48,6 +48,7 @@ export class ProductsClient {
   private async fetchPage(ids: string[]): Promise<ProductSummary[]> {
     const url = new URL('/products', this.baseUrl);
     url.searchParams.set('ids', ids.join(','));
+    url.searchParams.set('limit', String(ids.length));
 
     try {
       const response = await fetch(url, {
@@ -58,7 +59,7 @@ export class ProductsClient {
         throw new Error(`GET ${url.pathname} responded ${response.status}`);
       }
 
-      return productListSchema.parse(await response.json());
+      return productPageSchema.parse(await response.json()).items;
     } catch (error) {
       this.logger.error(
         'Products service request failed',

@@ -5,7 +5,7 @@ import type { LibSQLDatabase } from 'drizzle-orm/libsql';
 import { products, type ProductRow } from '../database/schema';
 import type { CreateProductDto } from './dto/create-product.dto';
 import type { ListProductsQuery } from './dto/list-products-query.dto';
-import type { ProductResponse } from './dto/product-response.dto';
+import type { ProductPage, ProductResponse } from './dto/product-response.dto';
 import type { UpdateProductDto } from './dto/update-product.dto';
 
 function serializeProduct(row: ProductRow): ProductResponse {
@@ -33,14 +33,21 @@ export class ProductsService {
     return serializeProduct(row);
   }
 
-  async findAll(query: ListProductsQuery): Promise<ProductResponse[]> {
-    const rows = await this.db
-      .select()
-      .from(products)
-      .where(query.ids ? inArray(products.id, query.ids) : undefined)
-      .orderBy(desc(products.createdAt));
+  async findAll(query: ListProductsQuery): Promise<ProductPage> {
+    const where = query.ids ? inArray(products.id, query.ids) : undefined;
 
-    return rows.map(serializeProduct);
+    const [rows, total] = await Promise.all([
+      this.db
+        .select()
+        .from(products)
+        .where(where)
+        .orderBy(desc(products.createdAt), desc(products.id))
+        .limit(query.limit)
+        .offset(query.offset),
+      this.db.$count(products, where),
+    ]);
+
+    return { items: rows.map(serializeProduct), total };
   }
 
   async findOne(id: string): Promise<ProductResponse> {

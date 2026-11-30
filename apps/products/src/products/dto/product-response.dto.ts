@@ -12,4 +12,12 @@ export const productResponseSchema = z
   })
   .meta({ id: 'Product' });
 
+export const productPageSchema = z
+  .object({
+    items: z.array(productResponseSchema),
+    total: z.int().describe('Products matching the query, across all pages.'),
+  })
+  .meta({ id: 'ProductPage' });
+
 export type ProductResponse = z.infer<typeof productResponseSchema>;
+export type ProductPage = z.infer<typeof productPageSchema>;

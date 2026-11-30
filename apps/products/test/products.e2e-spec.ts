@@ -29,6 +29,7 @@ describe('Products API (e2e)', () => {
       .post('/products')
       .send(MUG)
       .expect(201);
+
     expect(created.body).toMatchObject({ ...MUG, description: null });
     const id: string = created.body.id;
 
@@ -44,6 +45,7 @@ describe('Products API (e2e)', () => {
       .expect((res) => expect(res.body.priceCents).toBe(999));
 
     await request(app.getHttpServer()).delete(`/products/${id}`).expect(204);
+
     await request(app.getHttpServer())
       .get(`/products/${id}`)
       .expect(404)
@@ -63,9 +65,44 @@ describe('Products API (e2e)', () => {
       .query({ ids: `${a.body.id},${MISSING_ID}` })
       .expect(200);
 
-    expect(res.body.map((product: { name: string }) => product.name)).toEqual([
-      'A',
-    ]);
+    expect(
+      res.body.items.map((product: { name: string }) => product.name),
+    ).toEqual(['A']);
+    expect(res.body.total).toBe(1);
+  });
+
+  it('should list products a page at a time, newest first', async () => {
+    for (const name of ['P1', 'P2', 'P3']) {
+      await request(app.getHttpServer())
+        .post('/products')
+        .send({ ...MUG, name })
+        .expect(201);
+    }
+
+    const all = await request(app.getHttpServer()).get('/products').expect(200);
+    const page = await request(app.getHttpServer())
+      .get('/products')
+      .query({ limit: 2, offset: 1 })
+      .expect(200);
+
+    expect(page.body.total).toBe(all.body.total);
+    expect(
+      page.body.items.map((product: { id: string }) => product.id),
+    ).toEqual(
+      all.body.items.slice(1, 3).map((product: { id: string }) => product.id),
+    );
+
+    await request(app.getHttpServer())
+      .get('/products')
+      .query({ limit: 0 })
+      .expect(400);
+  });
+
+  it('should report healthy when the database answers', async () => {
+    await request(app.getHttpServer())
+      .get('/health')
+      .expect(200)
+      .expect((res) => expect(res.body.status).toBe('ok'));
   });
 
   it('should reject invalid input with 400', async () => {
@@ -79,7 +116,9 @@ describe('Products API (e2e)', () => {
           code: 'VALIDATION_FAILED',
         }),
       );
+
     await request(app.getHttpServer()).get('/products/not-a-uuid').expect(400);
+
     await request(app.getHttpServer())
       .patch(`/products/${MISSING_ID}`)
       .send({})

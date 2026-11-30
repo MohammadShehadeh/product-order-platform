@@ -89,20 +89,22 @@ Products:
 | Method | Path | |
 | --- | --- | --- |
 | `POST` | `/products` | Create |
-| `GET` | `/products` | List. `?ids=a,b` returns only those |
+| `GET` | `/products` | List a page: `{ items, total }`. `?limit=` (1–100, default 20) and `?offset=`. `?ids=a,b` returns only those |
 | `GET` | `/products/:id` | Get one |
 | `PATCH` | `/products/:id` | Update |
 | `DELETE` | `/products/:id` | Delete |
+| `GET` | `/health` | `200` when the database answers, else `503` |
 
 Orders:
 
 | Method | Path | |
 | --- | --- | --- |
 | `POST` | `/orders` | Create from `{ items: [{ productId, quantity }] }` |
-| `GET` | `/orders` | List, with product details |
+| `GET` | `/orders` | List a page with product details: `{ items, total }`. `?limit=` (1–100, default 20) and `?offset=` |
 | `GET` | `/orders/:id` | Get one, with product details |
 | `PATCH` | `/orders/:id` | Set status to `completed` or `cancelled` (pending orders only) |
 | `DELETE` | `/orders/:id` | Delete |
+| `GET` | `/health` | `200` when its own database answers, else `503`. It doesn't check products, so one service being down doesn't mark the other unhealthy |
 
 Every error looks like this:
 
@@ -139,12 +141,12 @@ Some choices worth knowing:
 
 - Auth and users
 - Stock reservation
-- Pagination
 - Editing order items, and status or delete buttons in the UI (use Swagger)
-- Rate limiting, health checks, metrics
+- Rate limiting, metrics
+- Searching products in the order form: it offers the newest 100
 
 ## Tests
 
-- Products e2e: CRUD, `?ids=` lookup, validation
-- Orders e2e, with the products client stubbed: totals, price snapshot, deleted and unknown products, status changes, delete, and the 503 case
+- Products e2e: CRUD, `?ids=` lookup, paging, validation, health
+- Orders e2e, with the products client stubbed: totals, price snapshot, deleted and unknown products, status changes, delete, paging, the 503 case, and health
 - Products client unit tests: chunking, deduplication, and failures turning into 503

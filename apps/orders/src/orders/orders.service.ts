@@ -14,7 +14,8 @@ import {
   type OrderRow,
 } from '../database/schema';
 import type { CreateOrderDto } from './dto/create-order.dto';
-import type { OrderResponse } from './dto/order-response.dto';
+import type { ListOrdersQuery } from './dto/list-orders-query.dto';
+import type { OrderPage, OrderResponse } from './dto/order-response.dto';
 import type { UpdateOrderDto } from './dto/update-order.dto';
 import { ProductsClient, type ProductSummary } from './products.client';
 
@@ -67,15 +68,18 @@ export class OrdersService {
     const orderId = crypto.randomUUID();
     const items: NewOrderItem[] = [];
     const unknownProductIds: string[] = [];
+
     for (const item of dto.items) {
       const product = productsById.get(item.productId);
+
       if (!product) {
         unknownProductIds.push(item.productId);
         continue;
       }
-      // Snapshot the price so later product edits don't change this order.
+
       items.push({ ...item, orderId, unitPriceCents: product.priceCents });
     }
+
     if (unknownProductIds.length > 0) {
       throw new BadRequestException({
         code: 'ORDER_PRODUCTS_NOT_FOUND',
@@ -96,21 +100,30 @@ export class OrdersService {
     return serializeOrder(await this.findOrderWithItems(orderId), productsById);
   }
 
-  async findAll(): Promise<OrderResponse[]> {
-    const rows = await this.db.query.orders.findMany({
-      with: { items: true },
-      orderBy: [desc(orders.createdAt)],
-    });
+  async findAll(query: ListOrdersQuery): Promise<OrderPage> {
+    const [rows, total] = await Promise.all([
+      this.db.query.orders.findMany({
+        with: { items: true },
+        orderBy: [desc(orders.createdAt), desc(orders.id)],
+        limit: query.limit,
+        offset: query.offset,
+      }),
+      this.db.$count(orders),
+    ]);
 
     const productsById = await this.productsClient.findByIds(
       rows.flatMap((order) => order.items.map((item) => item.productId)),
     );
 
-    return rows.map((order) => serializeOrder(order, productsById));
+    return {
+      items: rows.map((order) => serializeOrder(order, productsById)),
+      total,
+    };
   }
 
   async findOne(id: string): Promise<OrderResponse> {
     const order = await this.findOrderWithItems(id);
+
     const productsById = await this.productsClient.findByIds(
       order.items.map((item) => item.productId),
     );
@@ -119,7 +132,6 @@ export class OrdersService {
   }
 
   async update(id: string, dto: UpdateOrderDto): Promise<OrderResponse> {
-    // Conditional, so two concurrent requests can't both settle the order.
     const [updated] = await this.db
       .update(orders)
       .set({ status: dto.status, updatedAt: new Date() })
@@ -131,7 +143,9 @@ export class OrdersService {
         where: eq(orders.id, id),
         columns: { status: true },
       });
+
       if (!existing) throw orderNotFoundException(id);
+
       throw new ConflictException({
         code: 'ORDER_NOT_PENDING',
         message: `Order is already ${existing.status}; only pending orders can change status`,
@@ -146,6 +160,7 @@ export class OrdersService {
       .delete(orders)
       .where(eq(orders.id, id))
       .returning({ id: orders.id });
+
     if (deleted.length === 0) throw orderNotFoundException(id);
   }
 
@@ -154,6 +169,7 @@ export class OrdersService {
       where: eq(orders.id, id),
       with: { items: true },
     });
+
     if (!order) throw orderNotFoundException(id);
 
     return order;

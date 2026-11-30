@@ -19,9 +19,13 @@ const orderSchema = z.object({
 	createdAt: z.coerce.date().catch(new Date(0)),
 });
 
-const orderListSchema = z.array(orderSchema).catch([]);
+const orderPageSchema = z.object({
+	items: z.array(orderSchema).catch([]),
+	total: z.number().catch(0),
+});
 
 export type Order = z.infer<typeof orderSchema>;
+export type OrderPage = z.infer<typeof orderPageSchema>;
 export type OrderStatus = Order['status'];
 
 export interface NewOrderItem {
@@ -29,16 +33,24 @@ export interface NewOrderItem {
 	quantity: number;
 }
 
-export const fetchOrders = async (): Promise<Result<Order[]>> => {
-	const response = await fetch(`${env.NEXT_PUBLIC_ORDERS_API_URL}/orders`, {
-		cache: 'no-store',
-	});
+export const fetchOrders = async ({
+	limit,
+	offset,
+}: {
+	limit: number;
+	offset: number;
+}): Promise<Result<OrderPage>> => {
+	const url = new URL('/orders', env.NEXT_PUBLIC_ORDERS_API_URL);
+	url.searchParams.set('limit', String(limit));
+	url.searchParams.set('offset', String(offset));
+
+	const response = await fetch(url, { cache: 'no-store' });
 
 	const body: unknown = await response.json();
 
 	if (!response.ok) return { error: errorResponseSchema.parse(body) };
 
-	return { data: orderListSchema.parse(body) };
+	return { data: orderPageSchema.parse(body) };
 };
 
 export const createOrder = async (
@@ -52,6 +64,7 @@ export const createOrder = async (
 
 	if (!response.ok) {
 		const body: unknown = await response.json();
+
 		return { error: errorResponseSchema.parse(body) };
 	}
 
