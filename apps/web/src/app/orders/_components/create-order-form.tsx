@@ -44,6 +44,7 @@ export const CreateOrderForm = ({ products }: CreateOrderFormProps) => {
 			if (result.error) throw new QueryError(result.error.code);
 		},
 		onSuccess: () => {
+			toast.success('Order placed');
 			form.reset();
 			router.refresh();
 		},

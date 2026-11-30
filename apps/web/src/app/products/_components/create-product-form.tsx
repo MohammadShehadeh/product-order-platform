@@ -45,7 +45,8 @@ export const CreateProductForm = () => {
 
 			if (result.error) throw new QueryError(result.error.code);
 		},
-		onSuccess: () => {
+		onSuccess: (_data, { name }) => {
+			toast.success(`${name} added`);
 			form.reset();
 			router.refresh();
 		},
