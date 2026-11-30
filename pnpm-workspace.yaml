@@ -4,3 +4,8 @@ packages:
 allowBuilds:
   '@scarf/scarf': false
   esbuild: true
+
+# Real folders in the root node_modules instead of symlinks into node_modules/.pnpm.
+# Vercel puts each Nest service's dist at the function root (/var/task) and copies
+# dependencies to their repo paths; only the root node_modules resolves from there.
+nodeLinker: hoisted

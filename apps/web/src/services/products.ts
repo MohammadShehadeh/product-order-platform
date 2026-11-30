@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { env } from '@/env';
-import { errorResponseSchema } from '@/lib/error-response';
+import { readErrorResponse } from '@/lib/error-response';
 import type { Result } from '@/lib/result';
 
 const productSchema = z.object({
@@ -40,11 +40,9 @@ export const fetchProducts = async ({
 
 	const response = await fetch(url, { cache: 'no-store' });
 
-	const body: unknown = await response.json();
+	if (!response.ok) return { error: await readErrorResponse(response) };
 
-	if (!response.ok) return { error: errorResponseSchema.parse(body) };
-
-	return { data: productPageSchema.parse(body) };
+	return { data: productPageSchema.parse(await response.json()) };
 };
 
 export const createProduct = async (
@@ -56,9 +54,7 @@ export const createProduct = async (
 		body: JSON.stringify(product),
 	});
 
-	if (!response.ok) {
-		return { error: errorResponseSchema.parse(await response.json()) };
-	}
+	if (!response.ok) return { error: await readErrorResponse(response) };
 
 	return { data: null };
 };

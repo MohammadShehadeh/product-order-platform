@@ -3,7 +3,9 @@ import { dirname, join } from 'node:path';
 import { Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { DrizzleModule } from '@nestjs/drizzle';
-import { drizzle, type LibSQLDatabase } from 'drizzle-orm/libsql';
+import { createClient } from '@libsql/client/web';
+import { drizzle } from 'drizzle-orm/libsql/web';
+import type { LibSQLDatabase } from 'drizzle-orm/libsql';
 import { migrate } from 'drizzle-orm/libsql/migrator';
 import type { Env } from '../env';
 import * as schema from './schema';
@@ -20,18 +22,21 @@ export type Database = LibSQLDatabase<typeof schema>;
           infer: true,
         });
 
-        // A local SQLite file needs its folder; a remote libSQL URL (Turso) doesn't.
         if (url.startsWith('file:')) {
           mkdirSync(dirname(url.slice('file:'.length)), { recursive: true });
         }
 
         const db: Database = drizzle({
-          connection: { url, authToken },
+          // Turso goes over HTTP and needs no native module, which Vercel can't
+          // ship. Only a local SQLite file loads the native client, on demand.
+          client: url.startsWith('file:')
+            ? (await import('@libsql/client/sqlite3')).createClient({ url })
+            : createClient({ url, authToken }),
           schema,
         });
 
         await migrate(db, {
-          migrationsFolder: join(__dirname, '../../drizzle'),
+          migrationsFolder: join(__dirname, '../drizzle'),
         });
 
         return { db };
