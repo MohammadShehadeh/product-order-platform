@@ -44,11 +44,11 @@ services:
       context: .
       dockerfile: apps/web/Dockerfile
       args:
-        # Reachable from both the browser and the web container's server.
-        NEXT_PUBLIC_PRODUCTS_API_URL: http://host.docker.internal:3001
-        NEXT_PUBLIC_ORDERS_API_URL: http://host.docker.internal:3002
-    extra_hosts:
-      - 'host.docker.internal:host-gateway'
+        PRODUCTS_SERVICE_URL: http://products:3001
+        ORDERS_SERVICE_URL: http://orders:3002
+    environment:
+      PRODUCTS_SERVICE_URL: http://products:3001
+      ORDERS_SERVICE_URL: http://orders:3002
     ports:
       - '3000:3000'
     depends_on:

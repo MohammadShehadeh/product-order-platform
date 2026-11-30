@@ -16,8 +16,9 @@ COPY --from=prune /repo/out/json/ .
 RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store \
     pnpm install --frozen-lockfile --store-dir /pnpm/store
 COPY --from=prune /repo/out/full/ .
-ARG NEXT_PUBLIC_PRODUCTS_API_URL
-ARG NEXT_PUBLIC_ORDERS_API_URL
+# The /api proxy in next.config.js is fixed at build time.
+ARG PRODUCTS_SERVICE_URL
+ARG ORDERS_SERVICE_URL
 RUN pnpm --filter @app/web build
 
 FROM node:24-alpine

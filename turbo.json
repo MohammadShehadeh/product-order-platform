@@ -29,7 +29,8 @@
         "PORT",
         "DATABASE_FILE",
         "CORS_ORIGIN",
-        "PRODUCTS_SERVICE_URL"
+        "PRODUCTS_SERVICE_URL",
+        "ORDERS_SERVICE_URL"
       ]
     }
   }

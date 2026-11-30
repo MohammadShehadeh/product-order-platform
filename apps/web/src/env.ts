@@ -1,12 +1,15 @@
 import { z } from 'zod';
 
+// Server-only. On Vercel these are service bindings; locally they default to
+// the services' dev ports. The browser never uses them: it calls `/api/...`.
 const envSchema = z.object({
-	NEXT_PUBLIC_PRODUCTS_API_URL: z.url().default('http://localhost:3001'),
-	NEXT_PUBLIC_ORDERS_API_URL: z.url().default('http://localhost:3002'),
+	PRODUCTS_SERVICE_URL: z.url().default('http://localhost:3001'),
+	ORDERS_SERVICE_URL: z.url().default('http://localhost:3002'),
+	VERCEL: z.unknown().optional(),
 });
 
-// Next only inlines NEXT_PUBLIC_ variables referenced by their full name.
 export const env = envSchema.parse({
-	NEXT_PUBLIC_PRODUCTS_API_URL: process.env.NEXT_PUBLIC_PRODUCTS_API_URL,
-	NEXT_PUBLIC_ORDERS_API_URL: process.env.NEXT_PUBLIC_ORDERS_API_URL,
+	PRODUCTS_SERVICE_URL: process.env.PRODUCTS_SERVICE_URL,
+	ORDERS_SERVICE_URL: process.env.ORDERS_SERVICE_URL,
+	VERCEL: process.env.VERCEL,
 });

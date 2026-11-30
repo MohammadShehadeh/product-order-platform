@@ -35,15 +35,15 @@ pnpm dev
 
 Then open <http://localhost:3000>. No `.env` is needed; every variable has a default:
 
-| App              | Variable                                                     | Default                                          |
-| ---------------- | ------------------------------------------------------------ | ------------------------------------------------ |
-| products, orders | `CORS_ORIGIN`                                                | `http://localhost:3000`                          |
-| products         | `PORT`, `DATABASE_FILE`                                      | `3001`, `data/products.db`                       |
-| orders           | `PORT`, `DATABASE_FILE`                                      | `3002`, `data/orders.db`                         |
-| orders           | `PRODUCTS_SERVICE_URL`                                       | `http://localhost:3001`                          |
-| web              | `NEXT_PUBLIC_PRODUCTS_API_URL`, `NEXT_PUBLIC_ORDERS_API_URL` | `http://localhost:3001`, `http://localhost:3002` |
+| App              | Variable                                     | Default                                          |
+| ---------------- | -------------------------------------------- | ------------------------------------------------ |
+| products, orders | `CORS_ORIGIN`                                | `http://localhost:3000`                          |
+| products         | `PORT`, `DATABASE_FILE`                      | `3001`, `data/products.db`                       |
+| orders           | `PORT`, `DATABASE_FILE`                      | `3002`, `data/orders.db`                         |
+| orders           | `PRODUCTS_SERVICE_URL`                       | `http://localhost:3001`                          |
+| web              | `PRODUCTS_SERVICE_URL`, `ORDERS_SERVICE_URL` | `http://localhost:3001`, `http://localhost:3002` |
 
-The web app calls the services through the `NEXT_PUBLIC_` URLs from both its server and the browser, so they're set at build time. Compose points them at `host.docker.internal`, which works from both.
+The browser only talks to the web app: it sends creates to `/api/products` and `/api/orders`, which `next.config.ts` proxies to the services. The web server reads lists straight from the `*_SERVICE_URL`s. Compose sets them to `http://products:3001` and `http://orders:3002`.
 
 ```sh
 pnpm check-types
@@ -57,8 +57,8 @@ pnpm --filter @app/orders db:generate   # after changing a schema
 ```mermaid
 flowchart LR
   Browser --> Web[web :3000]
-  Web -- browser --> Products[products :3001]
-  Web -- browser --> Orders[orders :3002]
+  Web -- "/api/products" --> Products[products :3001]
+  Web -- "/api/orders" --> Orders[orders :3002]
   Orders -- "GET /products?ids=..." --> Products
   Products --- PDB[(products.db)]
   Orders --- ODB[(orders.db)]
@@ -67,7 +67,14 @@ flowchart LR
 - Orders never reads the products database. It asks the products API for up to 100 IDs per request, with a 3 second timeout, and answers `503` if products is down.
 - The web app renders lists on the server inside `Suspense`. Creates use TanStack Query's `useMutation`, then `router.refresh()`.
 - Each route keeps its components and form schema in `_components/` beside its `page.tsx`. API calls live in `src/services`.
-- In production, orders would reach products over an internal address. Compose does the same with `http://products:3001`.
+
+## Deploy to Vercel
+
+`vercel.json` deploys the three apps as one project with [Vercel Services](https://vercel.com/docs/services) (Beta):
+
+- `/api/products/*` goes to products and `/api/orders/*` to orders, with `/api` stripped. Everything else goes to web.
+- Orders reaches products, and web reaches both, through service bindings that inject `PRODUCTS_SERVICE_URL` and `ORDERS_SERVICE_URL`. Those calls stay internal.
+- Run all three like production with `vercel dev`.
 
 ## API
 

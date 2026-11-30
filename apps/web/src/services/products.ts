@@ -34,7 +34,7 @@ export const fetchProducts = async ({
 	limit: number;
 	offset: number;
 }): Promise<Result<ProductPage>> => {
-	const url = new URL('/products', env.NEXT_PUBLIC_PRODUCTS_API_URL);
+	const url = new URL('/products', env.PRODUCTS_SERVICE_URL);
 	url.searchParams.set('limit', String(limit));
 	url.searchParams.set('offset', String(offset));
 
@@ -50,7 +50,7 @@ export const fetchProducts = async ({
 export const createProduct = async (
 	product: NewProduct,
 ): Promise<Result<null>> => {
-	const response = await fetch(`${env.NEXT_PUBLIC_PRODUCTS_API_URL}/products`, {
+	const response = await fetch('/api/products', {
 		method: 'POST',
 		headers: { 'Content-Type': 'application/json' },
 		body: JSON.stringify(product),
