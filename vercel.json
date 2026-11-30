@@ -1,0 +1,47 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "services": {
+    "products": {
+      "root": "apps/products",
+      "framework": "nestjs"
+    },
+    "orders": {
+      "root": "apps/orders",
+      "framework": "nestjs",
+      "bindings": [
+        {
+          "type": "service",
+          "service": "products",
+          "format": "url",
+          "env": "PRODUCTS_SERVICE_URL"
+        }
+      ]
+    },
+    "web": {
+      "root": "apps/web",
+      "framework": "nextjs",
+      "bindings": [
+        {
+          "type": "service",
+          "service": "products",
+          "format": "url",
+          "env": "PRODUCTS_SERVICE_URL"
+        },
+        {
+          "type": "service",
+          "service": "orders",
+          "format": "url",
+          "env": "ORDERS_SERVICE_URL"
+        }
+      ]
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/api/products/:path*",
+      "destination": { "service": "products" }
+    },
+    { "source": "/api/orders/:path*", "destination": { "service": "orders" } },
+    { "source": "/(.*)", "destination": { "service": "web" } }
+  ]
+}

@@ -1,4 +1,9 @@
-import { PartialType } from '@nestjs/mapped-types';
-import { CreateOrderDto } from './create-order.dto.js';
+import { z } from 'zod';
 
-export class UpdateOrderDto extends PartialType(CreateOrderDto) {}
+export const updateOrderSchema = z
+  .strictObject({
+    status: z.enum(['completed', 'cancelled']),
+  })
+  .meta({ id: 'UpdateOrder' });
+
+export type UpdateOrderDto = z.infer<typeof updateOrderSchema>;

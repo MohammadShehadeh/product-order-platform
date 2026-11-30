@@ -2,20 +2,38 @@
   "$schema": "https://turborepo.dev/schema.json",
   "ui": "tui",
   "tasks": {
+    "transit": {
+      "dependsOn": ["^transit"]
+    },
     "build": {
       "dependsOn": ["^build"],
       "inputs": ["$TURBO_DEFAULT$", ".env*"],
-      "outputs": [".next/**", "!.next/cache/**", "!.next/dev/**"]
+      "outputs": [".next/**", "!.next/cache/**", "!.next/dev/**", "dist/**"]
     },
     "lint": {
-      "dependsOn": ["^lint"]
+      "dependsOn": ["transit"]
     },
     "check-types": {
-      "dependsOn": ["^check-types"]
+      "dependsOn": ["transit"]
+    },
+    "test": {
+      "dependsOn": ["transit"]
+    },
+    "test:e2e": {
+      "dependsOn": ["transit"]
     },
     "start:dev": {
       "cache": false,
-      "persistent": true
+      "persistent": true,
+      "passThroughEnv": [
+        "PORT",
+        "PRODUCTS_DATABASE_URL",
+        "PRODUCTS_DATABASE_AUTH_TOKEN",
+        "ORDERS_DATABASE_URL",
+        "ORDERS_DATABASE_AUTH_TOKEN",
+        "PRODUCTS_SERVICE_URL",
+        "ORDERS_SERVICE_URL"
+      ]
     }
   }
 }

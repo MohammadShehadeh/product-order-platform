@@ -1,20 +1,27 @@
+import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
-import { AppModule } from './app.module.js';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import { configureApp } from './configure-app';
+import { AppModule } from './app.module';
+import type { Env } from './env';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
+  configureApp(app);
 
-  const config = new DocumentBuilder()
+  const swaggerConfig = new DocumentBuilder()
     .setTitle('Orders API')
-    .setDescription('The Orders API description')
+    .setDescription(
+      'CRUD for orders. Each item references a product by ID; product details come from the products service. Unauthenticated by design: this is an assignment, see the README.',
+    )
     .setVersion('1.0.0')
     .build();
+  SwaggerModule.setup('api/orders/docs', app, () =>
+    SwaggerModule.createDocument(app, swaggerConfig),
+  );
 
-  const documentFactory = () => SwaggerModule.createDocument(app, config);
-  SwaggerModule.setup('docs', app, documentFactory);
-
-  await app.listen(process.env.PORT ?? 3002);
+  const config = app.get<ConfigService<Env, true>>(ConfigService);
+  await app.listen(config.get('PORT', { infer: true }));
 }
 
-await bootstrap();
+void bootstrap();

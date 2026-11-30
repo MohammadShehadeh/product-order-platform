@@ -1,0 +1,64 @@
+services:
+  products:
+    build:
+      context: .
+      dockerfile: apps/products/Dockerfile
+    environment:
+      PORT: 3001
+      PRODUCTS_DATABASE_URL: file:/data/products.db
+    ports:
+      - "3001:3001"
+    volumes:
+      - products-data:/data
+    healthcheck:
+      test:
+        ["CMD", "wget", "-qO", "/dev/null", "http://localhost:3001/api/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 10s
+
+  orders:
+    build:
+      context: .
+      dockerfile: apps/orders/Dockerfile
+    environment:
+      PORT: 3002
+      ORDERS_DATABASE_URL: file:/data/orders.db
+      PRODUCTS_SERVICE_URL: http://products:3001
+    ports:
+      - "3002:3002"
+    volumes:
+      - orders-data:/data
+    healthcheck:
+      test:
+        ["CMD", "wget", "-qO", "/dev/null", "http://localhost:3002/api/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 10s
+    depends_on:
+      products:
+        condition: service_healthy
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      args:
+        PRODUCTS_SERVICE_URL: http://products:3001
+        ORDERS_SERVICE_URL: http://orders:3002
+    environment:
+      PRODUCTS_SERVICE_URL: http://products:3001
+      ORDERS_SERVICE_URL: http://orders:3002
+    ports:
+      - "3000:3000"
+    depends_on:
+      products:
+        condition: service_healthy
+      orders:
+        condition: service_healthy
+
+volumes:
+  products-data:
+  orders-data:
