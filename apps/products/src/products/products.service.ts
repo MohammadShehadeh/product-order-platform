@@ -2,11 +2,11 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
 import { desc, eq, inArray } from 'drizzle-orm';
 import type { LibSQLDatabase } from 'drizzle-orm/libsql';
-import { products, type ProductRow } from '../database/schema.js';
-import type { CreateProductDto } from './dto/create-product.dto.js';
-import type { ListProductsQuery } from './dto/list-products-query.dto.js';
-import type { ProductResponse } from './dto/product-response.dto.js';
-import type { UpdateProductDto } from './dto/update-product.dto.js';
+import { products, type ProductRow } from '../database/schema';
+import type { CreateProductDto } from './dto/create-product.dto';
+import type { ListProductsQuery } from './dto/list-products-query.dto';
+import type { ProductResponse } from './dto/product-response.dto';
+import type { UpdateProductDto } from './dto/update-product.dto';
 
 function serializeProduct(row: ProductRow): ProductResponse {
   return {

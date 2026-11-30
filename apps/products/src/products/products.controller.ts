@@ -20,24 +20,24 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import { z } from 'zod';
-import { errorResponseSchema } from '../error-response.filter.js';
+import { errorResponseSchema } from '../error-response.filter';
 import {
   createProductSchema,
   type CreateProductDto,
-} from './dto/create-product.dto.js';
+} from './dto/create-product.dto';
 import {
   listProductsQuerySchema,
   type ListProductsQuery,
-} from './dto/list-products-query.dto.js';
+} from './dto/list-products-query.dto';
 import {
   productResponseSchema,
   type ProductResponse,
-} from './dto/product-response.dto.js';
+} from './dto/product-response.dto';
 import {
   updateProductSchema,
   type UpdateProductDto,
-} from './dto/update-product.dto.js';
-import { ProductsService } from './products.service.js';
+} from './dto/update-product.dto';
+import { ProductsService } from './products.service';
 
 const productIdSchema = z.uuid();
 

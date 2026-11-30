@@ -23,7 +23,7 @@ Validation works with Zod, Valibot, ArkType or any other Standard Schema library
 
 A route handler can return a web `Response`, a `ReadableStream` or an async generator, and Nest streams it as it's produced (https://docs.nestjs.com/http/streaming-responses.md).
 
-Nest's packages are ESM only, and this project is ESM too: relative imports end in `.js`, `__dirname` doesn't exist (use `import.meta.dirname`), and tests run on Vitest, so mocks are `vi.fn()`, not `jest.fn()`.
+Nest's packages are ESM only. This project is CommonJS, like the Nest starter, and loads them through `require(esm)` (Node.js 22.12+): relative imports have no extension, use `__dirname`, not `import.meta.dirname`, and tests run on Vitest, so mocks are `vi.fn()`, not `jest.fn()`.
 
 In this project, `src/main.ts` creates the app and listens on `PORT` (3000 by default), `src/app.module.ts` is the root module that imports the others, and `AppController` and `AppService` are samples. Unit tests sit beside the code as `*.spec.ts` and the e2e test is in `test/`; Vitest runs them (`npm test`, `npm run test:e2e`).
 

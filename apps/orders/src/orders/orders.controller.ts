@@ -21,20 +21,20 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import { z } from 'zod';
-import { errorResponseSchema } from '../error-response.filter.js';
+import { errorResponseSchema } from '../error-response.filter';
 import {
   createOrderSchema,
   type CreateOrderDto,
-} from './dto/create-order.dto.js';
+} from './dto/create-order.dto';
 import {
   orderResponseSchema,
   type OrderResponse,
-} from './dto/order-response.dto.js';
+} from './dto/order-response.dto';
 import {
   updateOrderSchema,
   type UpdateOrderDto,
-} from './dto/update-order.dto.js';
-import { OrdersService } from './orders.service.js';
+} from './dto/update-order.dto';
+import { OrdersService } from './orders.service';
 
 const orderIdSchema = z.uuid();
 

@@ -1,7 +1,7 @@
 import { ServiceUnavailableException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import type { Env } from '../env.js';
-import { ProductsClient } from './products.client.js';
+import type { Env } from '../env';
+import { ProductsClient } from './products.client';
 
 const MUG = {
   id: '11111111-1111-4111-8111-111111111111',

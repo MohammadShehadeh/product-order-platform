@@ -5,7 +5,7 @@ import { ConfigService } from '@nestjs/config';
 import { DrizzleModule } from '@nestjs/drizzle';
 import { drizzle } from 'drizzle-orm/libsql';
 import { migrate } from 'drizzle-orm/libsql/migrator';
-import type { Env } from '../env.js';
+import type { Env } from '../env';
 
 @Module({
   imports: [
@@ -17,7 +17,7 @@ import type { Env } from '../env.js';
 
         const db = drizzle({ connection: { url: `file:${file}` } });
         await migrate(db, {
-          migrationsFolder: join(import.meta.dirname, '../../drizzle'),
+          migrationsFolder: join(__dirname, '../../drizzle'),
         });
 
         return { db };

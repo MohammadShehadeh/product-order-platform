@@ -5,7 +5,7 @@ import {
 import {
   ErrorResponseFilter,
   validationException,
-} from './error-response.filter.js';
+} from './error-response.filter';
 
 export function configureApp(app: INestApplication): void {
   app.useGlobalPipes(
