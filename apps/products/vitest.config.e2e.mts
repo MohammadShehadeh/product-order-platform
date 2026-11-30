@@ -8,6 +8,8 @@ export default defineConfig({
     globals: true,
     root: './',
     include: ['**/*.e2e-spec.ts'],
-    env: { DATABASE_FILE: join(tmpdir(), `products-e2e-${Date.now()}.db`) },
+    env: {
+      PRODUCTS_DATABASE_URL: `file:${join(tmpdir(), `products-e2e-${Date.now()}.db`)}`,
+    },
   },
 });

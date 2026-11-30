@@ -59,7 +59,7 @@ describe('Orders API (e2e)', () => {
 
   it('should price an order from the products service and total it', async () => {
     const res = await request(app.getHttpServer())
-      .post('/orders')
+      .post('/api/orders')
       .send({
         items: [
           { productId: MUG.id, quantity: 2 },
@@ -83,7 +83,7 @@ describe('Orders API (e2e)', () => {
 
   it('should keep the order price and show deleted products as null', async () => {
     const created = await request(app.getHttpServer())
-      .post('/orders')
+      .post('/api/orders')
       .send({
         items: [
           { productId: MUG.id, quantity: 1 },
@@ -95,7 +95,7 @@ describe('Orders API (e2e)', () => {
     catalog.delete(TEA.id);
 
     const res = await request(app.getHttpServer())
-      .get(`/orders/${created.body.id}`)
+      .get(`/api/orders/${created.body.id}`)
       .expect(200);
 
     const mugItem = res.body.items.find(
@@ -114,10 +114,10 @@ describe('Orders API (e2e)', () => {
   });
 
   it('should reject unknown products with 400 and store nothing', async () => {
-    const before = await request(app.getHttpServer()).get('/orders');
+    const before = await request(app.getHttpServer()).get('/api/orders');
 
     const res = await request(app.getHttpServer())
-      .post('/orders')
+      .post('/api/orders')
       .send({
         items: [
           { productId: MUG.id, quantity: 1 },
@@ -129,21 +129,23 @@ describe('Orders API (e2e)', () => {
     expect(res.body.code).toBe('ORDER_PRODUCTS_NOT_FOUND');
     expect(res.body.message).toContain(UNKNOWN_PRODUCT_ID);
 
-    const after = await request(app.getHttpServer()).get('/orders');
+    const after = await request(app.getHttpServer()).get('/api/orders');
     expect(after.body.total).toBe(before.body.total);
   });
 
   it('should list orders a page at a time, newest first', async () => {
     for (const quantity of [1, 2, 3]) {
       await request(app.getHttpServer())
-        .post('/orders')
+        .post('/api/orders')
         .send({ items: [{ productId: MUG.id, quantity }] })
         .expect(201);
     }
 
-    const all = await request(app.getHttpServer()).get('/orders').expect(200);
+    const all = await request(app.getHttpServer())
+      .get('/api/orders')
+      .expect(200);
     const page = await request(app.getHttpServer())
-      .get('/orders')
+      .get('/api/orders')
       .query({ limit: 2, offset: 1 })
       .expect(200);
 
@@ -153,53 +155,53 @@ describe('Orders API (e2e)', () => {
     );
 
     await request(app.getHttpServer())
-      .get('/orders')
+      .get('/api/orders')
       .query({ limit: 101 })
       .expect(400);
   });
 
   it('should report healthy when the database answers', async () => {
     await request(app.getHttpServer())
-      .get('/health')
+      .get('/api/health')
       .expect(200)
       .expect((res) => expect(res.body.status).toBe('ok'));
   });
 
   it('should move a pending order to a final status only once', async () => {
     const created = await request(app.getHttpServer())
-      .post('/orders')
+      .post('/api/orders')
       .send({ items: [{ productId: MUG.id, quantity: 1 }] });
     const id: string = created.body.id;
 
     await request(app.getHttpServer())
-      .patch(`/orders/${id}`)
+      .patch(`/api/orders/${id}`)
       .send({ status: 'completed' })
       .expect(200)
       .expect((res) => expect(res.body.status).toBe('completed'));
 
     await request(app.getHttpServer())
-      .patch(`/orders/${id}`)
+      .patch(`/api/orders/${id}`)
       .send({ status: 'cancelled' })
       .expect(409)
       .expect((res) => expect(res.body.code).toBe('ORDER_NOT_PENDING'));
 
     await request(app.getHttpServer())
-      .patch(`/orders/${id}`)
+      .patch(`/api/orders/${id}`)
       .send({ status: 'pending' })
       .expect(400);
   });
 
   it('should delete an order', async () => {
     const created = await request(app.getHttpServer())
-      .post('/orders')
+      .post('/api/orders')
       .send({ items: [{ productId: MUG.id, quantity: 1 }] });
 
     await request(app.getHttpServer())
-      .delete(`/orders/${created.body.id}`)
+      .delete(`/api/orders/${created.body.id}`)
       .expect(204);
 
     await request(app.getHttpServer())
-      .get(`/orders/${created.body.id}`)
+      .get(`/api/orders/${created.body.id}`)
       .expect(404)
       .expect((res) => expect(res.body.code).toBe('ORDER_NOT_FOUND'));
   });
@@ -213,7 +215,7 @@ describe('Orders API (e2e)', () => {
     );
 
     await request(app.getHttpServer())
-      .post('/orders')
+      .post('/api/orders')
       .send({ items: [{ productId: MUG.id, quantity: 1 }] })
       .expect(503)
       .expect((res) =>
@@ -223,12 +225,12 @@ describe('Orders API (e2e)', () => {
 
   it('should reject invalid input with 400', async () => {
     await request(app.getHttpServer())
-      .post('/orders')
+      .post('/api/orders')
       .send({ items: [] })
       .expect(400);
 
     await request(app.getHttpServer())
-      .post('/orders')
+      .post('/api/orders')
       .send({
         items: [
           { productId: MUG.id, quantity: 1 },
@@ -237,6 +239,8 @@ describe('Orders API (e2e)', () => {
       })
       .expect(400);
 
-    await request(app.getHttpServer()).get('/orders/not-a-uuid').expect(400);
+    await request(app.getHttpServer())
+      .get('/api/orders/not-a-uuid')
+      .expect(400);
   });
 });

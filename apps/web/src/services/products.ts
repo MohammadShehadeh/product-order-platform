@@ -34,7 +34,7 @@ export const fetchProducts = async ({
 	limit: number;
 	offset: number;
 }): Promise<Result<ProductPage>> => {
-	const url = new URL('/products', env.PRODUCTS_SERVICE_URL);
+	const url = new URL('/api/products', env.PRODUCTS_SERVICE_URL);
 	url.searchParams.set('limit', String(limit));
 	url.searchParams.set('offset', String(offset));
 

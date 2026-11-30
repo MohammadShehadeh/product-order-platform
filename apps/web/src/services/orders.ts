@@ -40,7 +40,7 @@ export const fetchOrders = async ({
 	limit: number;
 	offset: number;
 }): Promise<Result<OrderPage>> => {
-	const url = new URL('/orders', env.ORDERS_SERVICE_URL);
+	const url = new URL('/api/orders', env.ORDERS_SERVICE_URL);
 	url.searchParams.set('limit', String(limit));
 	url.searchParams.set('offset', String(offset));
 

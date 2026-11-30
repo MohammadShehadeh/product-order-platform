@@ -5,13 +5,14 @@ services:
       dockerfile: apps/products/Dockerfile
     environment:
       PORT: 3001
-      DATABASE_FILE: /data/products.db
+      PRODUCTS_DATABASE_URL: file:/data/products.db
     ports:
-      - '3001:3001'
+      - "3001:3001"
     volumes:
       - products-data:/data
     healthcheck:
-      test: ['CMD', 'wget', '-qO', '/dev/null', 'http://localhost:3001/health']
+      test:
+        ["CMD", "wget", "-qO", "/dev/null", "http://localhost:3001/api/health"]
       interval: 10s
       timeout: 3s
       retries: 3
@@ -23,14 +24,15 @@ services:
       dockerfile: apps/orders/Dockerfile
     environment:
       PORT: 3002
-      DATABASE_FILE: /data/orders.db
+      ORDERS_DATABASE_URL: file:/data/orders.db
       PRODUCTS_SERVICE_URL: http://products:3001
     ports:
-      - '3002:3002'
+      - "3002:3002"
     volumes:
       - orders-data:/data
     healthcheck:
-      test: ['CMD', 'wget', '-qO', '/dev/null', 'http://localhost:3002/health']
+      test:
+        ["CMD", "wget", "-qO", "/dev/null", "http://localhost:3002/api/health"]
       interval: 10s
       timeout: 3s
       retries: 3
@@ -50,7 +52,7 @@ services:
       PRODUCTS_SERVICE_URL: http://products:3001
       ORDERS_SERVICE_URL: http://orders:3002
     ports:
-      - '3000:3000'
+      - "3000:3000"
     depends_on:
       products:
         condition: service_healthy

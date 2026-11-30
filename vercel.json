@@ -3,8 +3,7 @@
   "services": {
     "products": {
       "root": "apps/products",
-      "framework": "nestjs",
-      "rewrites": [{ "source": "/api/:path*", "destination": "/:path*" }]
+      "framework": "nestjs"
     },
     "orders": {
       "root": "apps/orders",
@@ -16,8 +15,7 @@
           "format": "url",
           "env": "PRODUCTS_SERVICE_URL"
         }
-      ],
-      "rewrites": [{ "source": "/api/:path*", "destination": "/:path*" }]
+      ]
     },
     "web": {
       "root": "apps/web",

@@ -16,11 +16,11 @@ const nextConfig = {
 			: [
 					{
 						source: '/api/products/:path*',
-						destination: `${productsUrl}/products/:path*`,
+						destination: `${productsUrl}/api/products/:path*`,
 					},
 					{
 						source: '/api/orders/:path*',
-						destination: `${ordersUrl}/orders/:path*`,
+						destination: `${ordersUrl}/api/orders/:path*`,
 					},
 				],
 };

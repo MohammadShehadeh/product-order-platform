@@ -12,11 +12,17 @@ import type { Env } from '../env';
     DrizzleModule.forRootAsync({
       inject: [ConfigService],
       useFactory: async (config: ConfigService<Env, true>) => {
-        const file = config.get('DATABASE_FILE', { infer: true });
+        const url = config.get('PRODUCTS_DATABASE_URL', { infer: true });
+        const authToken = config.get('PRODUCTS_DATABASE_AUTH_TOKEN', {
+          infer: true,
+        });
 
-        mkdirSync(dirname(file), { recursive: true });
+        // A local SQLite file needs its folder; a remote libSQL URL (Turso) doesn't.
+        if (url.startsWith('file:')) {
+          mkdirSync(dirname(url.slice('file:'.length)), { recursive: true });
+        }
 
-        const db = drizzle({ connection: { url: `file:${file}` } });
+        const db = drizzle({ connection: { url, authToken } });
 
         await migrate(db, {
           migrationsFolder: join(__dirname, '../../drizzle'),

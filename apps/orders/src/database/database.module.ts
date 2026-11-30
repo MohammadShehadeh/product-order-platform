@@ -15,12 +15,18 @@ export type Database = LibSQLDatabase<typeof schema>;
     DrizzleModule.forRootAsync({
       inject: [ConfigService],
       useFactory: async (config: ConfigService<Env, true>) => {
-        const file = config.get('DATABASE_FILE', { infer: true });
+        const url = config.get('ORDERS_DATABASE_URL', { infer: true });
+        const authToken = config.get('ORDERS_DATABASE_AUTH_TOKEN', {
+          infer: true,
+        });
 
-        mkdirSync(dirname(file), { recursive: true });
+        // A local SQLite file needs its folder; a remote libSQL URL (Turso) doesn't.
+        if (url.startsWith('file:')) {
+          mkdirSync(dirname(url.slice('file:'.length)), { recursive: true });
+        }
 
         const db: Database = drizzle({
-          connection: { url: `file:${file}` },
+          connection: { url, authToken },
           schema,
         });
 

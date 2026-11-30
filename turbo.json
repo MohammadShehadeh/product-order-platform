@@ -27,7 +27,10 @@
       "persistent": true,
       "passThroughEnv": [
         "PORT",
-        "DATABASE_FILE",
+        "PRODUCTS_DATABASE_URL",
+        "PRODUCTS_DATABASE_AUTH_TOKEN",
+        "ORDERS_DATABASE_URL",
+        "ORDERS_DATABASE_AUTH_TOKEN",
         "PRODUCTS_SERVICE_URL",
         "ORDERS_SERVICE_URL"
       ]

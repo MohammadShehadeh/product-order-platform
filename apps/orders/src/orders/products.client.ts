@@ -46,7 +46,7 @@ export class ProductsClient {
   }
 
   private async fetchPage(ids: string[]): Promise<ProductSummary[]> {
-    const url = new URL('/products', this.baseUrl);
+    const url = new URL('/api/products', this.baseUrl);
     url.searchParams.set('ids', ids.join(','));
     url.searchParams.set('limit', String(ids.length));
 
